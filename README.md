@@ -4,7 +4,7 @@
 
 **Situation.** RAG answers can hallucinate, and an attacker can poison the corpus with fake passages ([PoisonedRAG](https://arxiv.org/abs/2402.07867)). A user who doesn't trust the service has no way to check where an answer came from.
 
-**Task.** Make the model answer only from trusted sources, and let anyone check, without trusting us, that the cited passages are genuine and were actually in the prompt.
+**Task.** Make the model answer only from trusted sources, and let anyone check, without trusting us, that the cited passages are genuine and were in the prompt.
 
 **Action.**
 - Trusted documents are hashed (SHA-256) and registered on **Arc testnet** in `SourceRegistry`. A passage counts as *verified* only if it is registered **and** its registrant is on a trusted-publisher allowlist.
@@ -44,7 +44,7 @@ flowchart LR
 
 **Verify it yourself.** Open the [live verifier](https://xhu703981.github.io/onchainverifiableRAG/). It loads a genuine answer and checks it against Arc testnet in your browser. Two more examples are one click away: a dishonest server that hid a source, and a news answer. The live page is a copy of [`verify.html`](verify.html). You can also open that file locally. It is a single file that needs no server. It talks only to `rpc.testnet.arc.io` and, for the replay, to the hash-checked corpus and model files on GitHub. Drop in any bundle to verify it. Every check shows the raw RPC request and response, plus a `cast` command that reproduces it.
 
-**Limitation.** The log proves which exact prompt and response existed and when, and that the cited sources are genuine. It does not prove that the provider actually ran the model on that prompt, and it does not verify the model's reasoning. The served model and provider are self-reported by the provider, not cryptographically proven. The replay proves the ranking follows from the committed corpus and retriever. It doesn't prove the corpus itself is complete or unbiased, and the trust filter is re-checked against the current allowlist.
+**Limitation.** The log proves which exact prompt and response existed and when, and that the cited sources are genuine. It does not prove that the provider ran the model on that prompt, and it does not verify the model's reasoning. The served model and provider are self-reported by the provider, not cryptographically proven. The replay proves the ranking follows from the committed corpus and retriever. It doesn't prove the corpus itself is complete or unbiased, and the trust filter is re-checked against the current allowlist.
 
 ## Verifiable news answers
 

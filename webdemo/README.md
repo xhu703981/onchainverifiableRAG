@@ -36,7 +36,7 @@ First-time setup (already done): `py -3.11 -m venv .venv; .\.venv\Scripts\pip in
       python verify_citations.py bundle_xxxx.json --trust 0xYourTrustedPublisher
 - **Explorer**: open the commit/finalize/registration links (https://explorer.testnet.arc.io). Use "Decode input" to see that the hashes match the bundle.
 
-Trust gap: the log proves *which* exact request/response bytes existed and when. It does not prove that OpenRouter actually ran the model on them. Reasoning is not verified. The replay proves the ranking follows from the committed corpus and retriever, not that the corpus is complete. C4 uses the *current* allowlist.
+Trust gap: the log proves *which* exact request/response bytes existed and when. It does not prove that OpenRouter ran the model on them. Reasoning is not verified. The replay proves the ranking follows from the committed corpus and retriever, not that the corpus is complete. C4 uses the *current* allowlist.
 
 Contracts: SourceRegistry 0x9350E7E458abe568B40c1Fc28c66dE674865878e · InferenceLog 0xc7CfFb4Ae006AccC82813829CCC466B964aBCAE3 · CorpusRegistry 0x1Fb5aDDb3CdB5DE1945f3Ab32c7FF0b6d2CDA2de.
 Cost per question: about 0.005 testnet USDC of gas (commit + finalize) plus about $0.0001 for gpt-4o-mini.

@@ -10,7 +10,7 @@ CID is a real CIDv1 (raw codec, sha2-256), identical to
 `ipfs add --only-hash --cid-version 1` for files <= 256 KiB; larger files fall back
 to a placeholder (and cannot use --batch).
 sourceUri is the file's absolute file:// URI (or path).
-Optional: EXPECTED_CHAIN_ID (e.g. 5042002 for Arc testnet) -- refuse other chains.
+Optional: EXPECTED_CHAIN_ID (for example 5042002 for Arc testnet). The script refuses any other chain.
 
 Required environment variables:
   RPC_URL             JSON-RPC endpoint

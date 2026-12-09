@@ -1,4 +1,4 @@
-"""Contriever (facebook/contriever, mean pooling, dot product -- same as PoisonedRAG) scores of
+"""Contriever (facebook/contriever, mean pooling, dot product, as in PoisonedRAG) scores of
 ALL 500 fake passages against the evaluated queries. Clean dense results = the repo's shipped
 Contriever top-100 over the full NQ corpus (results/beir_results/nq-contriever.json).
 Sanity check: re-embed the shipped top-3 clean passages for a few queries and compare scores."""

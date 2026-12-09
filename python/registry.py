@@ -112,7 +112,7 @@ def connect(rpc_url: str, registry_address: str) -> tuple[Web3, Any]:
         raise SystemExit(f"Could not connect to RPC at {rpc_url}")
     try:
         address = Web3.to_checksum_address(registry_address)
-    except Exception as exc:  # noqa: BLE001 — surface a clean CLI error
+    except Exception as exc:  # noqa: BLE001. Print a clean CLI error
         raise SystemExit(f"Invalid REGISTRY_ADDRESS: {registry_address}") from exc
     contract = w3.eth.contract(address=address, abi=load_abi())
     return w3, contract

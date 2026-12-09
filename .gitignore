@@ -21,7 +21,7 @@ broadcast/
 # API response caches
 experiments/cache/
 **/cache/openrouter/
-# large data (NQ corpus, BM25 index, embeddings) -- rebuild with experiments/hybrid_baseline scripts
+# large data (NQ corpus, BM25 index, embeddings). Rebuild it with the experiments/hybrid_baseline scripts
 experiments/data/
 *.npy
 !webdemo/data/emb.npy

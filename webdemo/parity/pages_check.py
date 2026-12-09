@@ -18,7 +18,7 @@ STATE = """() => ({ why: document.querySelector('.vf .why')?.textContent || '', 
   cites: window.__lastVerify && window.__lastVerify.citations.map(c => c.status || (c.checks.every(x => x.ok !== false) ? 'PASS' : 'FAIL')) })"""
 
 def wait_for(js, timeout):
-    # poll with evaluate: wait_for_function compiles its predicate with eval, which the page's CSP blocks
+    # poll with evaluate. wait_for_function compiles its predicate with eval, and the page's CSP blocks eval
     end = time.time() + timeout
     while not pg.evaluate(js):
         if time.time() > end: raise TimeoutError(js)

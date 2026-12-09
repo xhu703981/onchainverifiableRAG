@@ -9,7 +9,7 @@ standard library and plain JSON-RPC to a public endpoint, and recomputes everyth
   3. On-chain getSource(hash): the hash is registered, and the registrant matches the bundle
   4. The registrant is a trusted publisher: the contract's isTrustedPublisher(registrant),
      or, with --trust, YOUR OWN list of publisher addresses (then the contract owner's list is not used)
-  5. The cited registration tx really is to this contract, was sent by the registrant, succeeded,
+  5. The cited registration tx is a call to this contract, was sent by the registrant, succeeded,
      contains this hash in its calldata, emitted the registry event, and its block timestamp equals
      the on-chain registration timestamp (so this tx is the one that registered it)
 Also checks that the RPC is on the expected chain and that the contract address has code.
@@ -160,7 +160,7 @@ def verify_citation(rpc: RPC, contract: str, c: dict, my_trust: set[str] | None)
     h = "0x" + hashlib.sha256(text.encode("utf-8")).hexdigest()
     if h != claimed:
         fails.append(f"text was altered: sha256(text)={h[:18]}... but bundle says {claimed[:18]}...")
-    # From here on we check the hash of the text we actually received.
+    # From here on we check the hash of the text we received.
     cid = cid_v1_raw(bytes.fromhex(h[2:]))
     if c.get("cid") and c["cid"] != cid:
         fails.append(f"CID mismatch: recomputed {cid[:20]}... bundle {c['cid'][:20]}...")

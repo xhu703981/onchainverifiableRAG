@@ -4,10 +4,10 @@
  2. build the OpenRouter request body and serialize it CANONICALLY:
         json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     The system message carries answer_id, question_id and the client timestamp, so they are inside the hashed bytes.
- 3. InferenceLog.commit(answerId, questionId, sha256(request bytes), passagesRoot, sha256(model), n)  -- BEFORE the call
+ 3. InferenceLog.commit(answerId, questionId, sha256(request bytes), passagesRoot, sha256(model), n), before the call
     passagesRoot = sha256(concat(sha256(P1 text) .. sha256(Pn text)))  (32-byte digests, prompt order)
  4. POST exactly those bytes to OpenRouter (no cache), keep the exact raw response bytes
- 5. InferenceLog.finalize(answerId, sha256(raw response bytes))  -- strictly later block
+ 5. InferenceLog.finalize(answerId, sha256(raw response bytes)), in a later block
  6. write bundle_<qid>_logged.json with everything needed to re-check byte-for-byte.
 usage: answer.py <qid> [--naive]"""
 import base64, datetime, hashlib, json, os, re, secrets, sys, time, urllib.request

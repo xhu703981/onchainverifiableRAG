@@ -12,7 +12,7 @@ S = HERE / "static"
 ROOT = HERE.parent
 read = lambda n: (S / n).read_text(encoding="utf-8")
 
-# id -> (button label, bundle file, one line on what the verifier should find)
+# id: button label, bundle file, and the line shown under the buttons
 PRESETS = {
     "answer": ("Verified Answer (Arc + Replay)", "webdemo/data/example_bundle.json",
                "A genuine answer. Every check passes, and your browser replays the retrieval over the committed corpus."),
