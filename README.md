@@ -14,15 +14,6 @@
 - The whole corpus (all 1,998 passages the retriever searches) is committed as a Merkle root in `CorpusRegistry`, together with the hash of the exact retriever (code, embedding weights, parameters). Each answer binds its full ranked candidate list into the committed prompt. The verifier checks an inclusion proof for every candidate, then **replays retrieval in the browser** over the committed corpus and requires the identical ranking. A document hidden from the ranking shows up red.
 - The verifier also checks that the requested model matches its committed hash. It reads the served model and provider from the hashed response, so silent routing to another model shows up as a red check.
 
-```mermaid
-flowchart LR
-  K[(Corpus root<br/>on Arc)] --> R
-  Q[Question] --> R[Hybrid retrieval] --> F{On-chain filter<br/>registered + trusted?}
-  F -- no --> X[Dropped]
-  F -- yes --> C[Commit prompt hash] --> M[LLM] --> Z[Finalize response hash] --> A[Answer + citation bundle]
-  A --> V[Anyone verifies on Arc]
-```
-
 **Result** (30 PoisonedRAG NQ questions, gpt-4o-mini):
 
 | | hallucination | fakes reaching the model |

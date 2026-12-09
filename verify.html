@@ -232,7 +232,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
   const toHex = (u8) => Array.from(u8, (x) => x.toString(16).padStart(2, "0")).join("");
   const fromHex = (h) => { h = h.replace(/^0x/, ""); const o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(2 * i, 2), 16); return o; };
 
-  // ---------- Merkle: leaf = sha256(0x00||passageHash), node = sha256(0x01||l||r), odd node promoted ----------
+  // Merkle: leaf = sha256(0x00||passageHash), node = sha256(0x01||l||r), odd node promoted
   const H = (tag, ...parts) => { const n = 1 + parts.reduce((s, p) => s + p.length, 0), b = new Uint8Array(n); b[0] = tag; let o = 1; for (const p of parts) { b.set(p, o); o += p.length; } return N().sha256(b); };
   const leaf = (hashHex) => H(0, fromHex(hashHex));
   function merkleRoot(hashesHex) {
@@ -257,7 +257,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return { ok: p === path.length && "0x" + toHex(h) === String(root).toLowerCase(), steps };
   }
 
-  // ---------- tokenizers ----------
+  // tokenizers
   const RE_C = /\p{C}/u, RE_MN = /\p{Mn}/u, RE_P = /\p{P}/u, RE_WS = /\s/u;
   const cjk = (cp) => (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF) || (cp >= 0x20000 && cp <= 0x2A6DF) || (cp >= 0x2A700 && cp <= 0x2B73F)
     || (cp >= 0x2B740 && cp <= 0x2B81F) || (cp >= 0x2B820 && cp <= 0x2CEAF) || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0x2F800 && cp <= 0x2FA1F);
@@ -294,7 +294,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return ids.slice(0, maxTokens).filter((i) => i !== unk);
   }
 
-  // ---------- model ----------
+  // model
   function parseSafetensors(buf) {
     const dv = new DataView(buf), n = dv.getUint32(0, true) + dv.getUint32(4, true) * 2 ** 32;
     const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))).embeddings;
@@ -303,7 +303,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return { W: data, rows: meta.shape[0], dim: meta.shape[1] };
   }
 
-  // ---------- retriever ----------
+  // retriever
   const q9 = (x) => Math.round(x * 1e9);
   const top = (sc, n) => sc.map((_, i) => i).sort((i, j) => q9(sc[j]) - q9(sc[i]) || i - j).slice(0, n);
   function buildIndex(cfg, docs, tokenizerJson, weightsBuf) {
@@ -350,7 +350,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
   const enc = new TextEncoder();
   const N = () => G.nobleHashes;
 
-  // ---------- bytes / hex ----------
+  // bytes / hex
   const toHex = (u8) => Array.from(u8, (x) => x.toString(16).padStart(2, "0")).join("");
   const fromHex = (h) => { h = h.replace(/^0x/, ""); const o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(2 * i, 2), 16); return o; };
   const concat = (arrs) => { const n = arrs.reduce((s, a) => s + a.length, 0), o = new Uint8Array(n); let p = 0; for (const a of arrs) { o.set(a, p); p += a.length; } return o; };
@@ -381,7 +381,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
   };
   const TOPIC = {}; for (const k in EVENTS) TOPIC[k] = "0x" + keccakHex(EVENTS[k]);
 
-  // ---------- ABI words ----------
+  // ABI words
   const word = (b, i) => b.slice(32 * i, 32 * i + 32);
   const asInt = (b) => { let x = 0n; for (const v of b) x = (x << 8n) | BigInt(v); return x; };
   const asAddr = (b) => "0x" + toHex(b.slice(-20));
@@ -405,7 +405,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return ["unknown(0x" + sel + ")", []];
   }
 
-  // ---------- canonical JSON exactly like Python json.dumps(sort_keys, (",",":"), ensure_ascii=False) ----------
+  // canonical JSON exactly like Python json.dumps(sort_keys, (",",":"), ensure_ascii=False)
   function canonical(v) {
     if (v === null) return "null";
     if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
@@ -457,7 +457,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 + Number("0." + m[7]);
   }
 
-  // ---------- cast / explorer helpers ----------
+  // cast / explorer helpers
   function castFor(method, params, rpc) {
     const R = ` --rpc-url ${rpc}`;
     if (method === "eth_chainId") return `cast chain-id${R}`;
@@ -484,7 +484,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return null;
   }
 
-  // ---------- verifier ----------
+  // verifier
   async function verifyBundle(b, opts = {}) {
     const rpcUrl = opts.rpc || RPC_URL, evidence = {}, calls = [];
     let tag = "net";
@@ -724,7 +724,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return { all_pass: okAll, model, header: head, citations: cites, model_call: inf, corpus: cor, owner, rpc_calls: calls.length, rpc: rpcUrl, evidence, calls };
   }
 
-  // ---------- committed artifacts (fetched from the on-chain URI, sha256-checked; cached per page) ----------
+  // committed artifacts (fetched from the on-chain URI, sha256-checked; cached per page)
   const ART = new Map(), IDX = new Map();
   async function loadArtifacts(cfg, configUrl, opts) {
     const list = [["corpus", cfg.corpus], ["retriever code", cfg.retriever_code], ["model weights", cfg.model.weights], ["tokenizer", cfg.model.tokenizer]];
@@ -979,7 +979,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return body;
   }
 
-  // ---------- map verifier output to diagram nodes ----------
+  // map verifier output to diagram nodes
   function srcReason(rs) { const r = (rs || []).join(" ");
     if (/altered/.test(r)) return "text was changed: its hash no longer matches the chain";
     if (/NOT registered/i.test(r)) return "not registered on-chain";
@@ -1023,7 +1023,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return cols;
   }
 
-  // ---------- news bundles: paragraph -> article -> batch -> prompt -> model -> answer ----------
+  // news bundles: paragraph -> article -> batch -> prompt -> model -> answer
   function buildNews(b, v) {
     const mc = v ? v.model_call : [], tagged = (t) => mc.filter((x) => x.tag === t), inf = b.inference, cites = b.citations || [];
     const rec = tagged("record"), recOk = allOk(rec);
@@ -1059,7 +1059,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return cols;
   }
 
-  // ---------- evidence panel ----------
+  // evidence panel
   const SEL2SIG = () => { const m = {}; for (const s in A().SEL) m[A().SEL[s]] = s; return m; };
   function rpcTitle(it) {
     const m = it.req.method;
@@ -1093,7 +1093,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return h;
   }
 
-  // ---------- corpus evidence: proof path + replay ----------
+  // corpus evidence: proof path + replay
   const short = (h) => esc(String(h).slice(0, 10)) + "…" + esc(String(h).slice(-4));
   const mb = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(n > 1048576 * 10 ? 0 : 1) + " MB");
   function corpusHTML(items, n) {
@@ -1120,7 +1120,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return h;
   }
 
-  // ---------- verify (in the browser) ----------
+  // verify (in the browser)
   function nodeHTML(n) { return `<div class="node wait${n.wide ? " wide" : ""}" data-k="${n.k}" role="button" tabindex="0" title="Show on-chain evidence">${LINK()}<div class="lbl">${esc(n.lbl)}</div><div class="sub">${esc(n.sub)}</div></div>`; }
   // opt.verifyFn / opt.build: the news page passes NewsVerify.verify and buildNews; the diagram code is shared.
   // Without them, a news bundle (kind "news") uses NewsVerify when newsverify.js is loaded.
@@ -1171,7 +1171,7 @@ h1{font:700 21px/1.15 var(--sans);letter-spacing:-.01em;margin:0;color:var(--ink
     return v;
   }
 
-  // ---------- open a bundle file ----------
+  // open a bundle file
   // open a parsed bundle: an answer card, then verify it
   async function openBundle(thread, b, name) {
     const t = newTurn(thread, name);

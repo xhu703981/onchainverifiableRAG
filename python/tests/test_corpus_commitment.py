@@ -66,7 +66,7 @@ def test_replay_diff_reasons():
 
 
 def test_reference_retriever_deterministic_and_matches_bundle():
-    np = pytest.importorskip("numpy")  # noqa: F841
+    pytest.importorskip("numpy")
     import retrieval_v1 as R
     r = R.Retriever(ROWS, R.load_vocab(D / "potion-base-8M/tokenizer.json"), R.load_weights(D / "potion-base-8M/model.safetensors"), CFG)
     b = json.loads((D / "example_bundle.json").read_text())

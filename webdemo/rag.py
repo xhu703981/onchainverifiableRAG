@@ -4,7 +4,6 @@ from __future__ import annotations
 import base64, datetime, hashlib, json, os, re, secrets, threading, time, urllib.request
 from pathlib import Path
 
-import numpy as np
 from eth_account import Account
 from web3 import Web3
 
@@ -101,7 +100,7 @@ class Engine:
         self.samples = json.load(open(DATA / "samples.json"))
         self.lock = threading.Lock()
 
-    # ---------------------------------------------------------------- retrieval
+    # retrieval
     def ranked(self, q: str, attack: str | None = None) -> list[dict]:
         """Committed retriever over the committed corpus. `attack` exists only to generate the demo's
         counterexample bundles (a dishonest server); the API never sets it."""
@@ -120,7 +119,7 @@ class Engine:
             return dict(leaf_index=0, path=vc.merkle_proof(self.levels, 0))
         return dict(leaf_index=i, path=vc.merkle_proof(self.levels, i))
 
-    # ---------------------------------------------------------------- chain tx
+    # chain tx
     def _send(self, fn) -> dict:
         base = int(self.w3.eth.get_block("latest").get("baseFeePerGas", 20 * 10**9))
         tx = fn.build_transaction({"from": self.acct.address, "nonce": self.w3.eth.get_transaction_count(self.acct.address),
@@ -131,7 +130,7 @@ class Engine:
         return dict(tx="0x" + r["transactionHash"].hex().removeprefix("0x"), block=r["blockNumber"],
                     gas=r["gasUsed"], usdc=r["gasUsed"] * r["effectiveGasPrice"] / 1e18)
 
-    # ---------------------------------------------------------------- answer
+    # answer
     def ask(self, question: str, _attack: str | None = None) -> dict:
         if not self.acct or not self.or_key:
             raise RuntimeError("missing OPENROUTER_API_KEY or ARC_PRIVATE_KEY in .env")

@@ -33,7 +33,7 @@ def unhx(s: str) -> bytes:
     return bytes.fromhex(s[2:] if s.startswith("0x") else s)
 
 
-# ------------------------------------------------------------------ RFC 8785 (JCS)
+# RFC 8785 (JCS)
 def jcs(obj) -> bytes:
     """RFC 8785 JSON Canonicalization Scheme for the value types we use (str, int, bool, None, list, dict).
     Keys sorted by UTF-16 code units; no whitespace; strings escaped exactly like ECMAScript JSON.stringify
@@ -60,7 +60,7 @@ def jcs(obj) -> bytes:
     return enc(obj).encode("utf-8")
 
 
-# ------------------------------------------------------------------ URLs
+# URLs
 TRACKING_PREFIXES = ("utm_", "at_", "mc_", "pk_", "hsa_", "itm_", "ga_")
 TRACKING_KEYS = {"fbclid", "gclid", "dclid", "msclkid", "yclid", "igshid", "cmpid", "cmp", "ocid", "ito", "ref", "ref_src",
                  "src", "source", "rss", "taid", "smid", "partner", "mbid", "guccounter", "share", "traffic_source",
@@ -80,7 +80,7 @@ def normalize_url(url: str) -> str:
     return urlunsplit((scheme, host, p.path or "/", urlencode(q), ""))
 
 
-# ------------------------------------------------------------------ Merkle
+# Merkle
 def para_leaf(text: str) -> bytes:
     return sha(b"\x00" + text.encode("utf-8"))
 

@@ -7,7 +7,7 @@ Phases (run in order):
             fused hybrid candidate pools (top-50), cumulative 50% / 80% / 100% in a fixed hash order.
 Content hashed = SHA-256 of the exact UTF-8 passage text given to the LLM.
 Every tx is appended to arc/registrations.json."""
-import hashlib, json, os, sys, time
+import hashlib, json, sys, time
 from pathlib import Path
 from eth_account import Account
 from web3 import Web3

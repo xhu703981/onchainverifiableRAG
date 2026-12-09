@@ -8,7 +8,7 @@
   const toHex = (u8) => Array.from(u8, (x) => x.toString(16).padStart(2, "0")).join("");
   const fromHex = (h) => { h = h.replace(/^0x/, ""); const o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(2 * i, 2), 16); return o; };
 
-  // ---------- Merkle: leaf = sha256(0x00||passageHash), node = sha256(0x01||l||r), odd node promoted ----------
+  // Merkle: leaf = sha256(0x00||passageHash), node = sha256(0x01||l||r), odd node promoted
   const H = (tag, ...parts) => { const n = 1 + parts.reduce((s, p) => s + p.length, 0), b = new Uint8Array(n); b[0] = tag; let o = 1; for (const p of parts) { b.set(p, o); o += p.length; } return N().sha256(b); };
   const leaf = (hashHex) => H(0, fromHex(hashHex));
   function merkleRoot(hashesHex) {
@@ -33,7 +33,7 @@
     return { ok: p === path.length && "0x" + toHex(h) === String(root).toLowerCase(), steps };
   }
 
-  // ---------- tokenizers ----------
+  // tokenizers
   const RE_C = /\p{C}/u, RE_MN = /\p{Mn}/u, RE_P = /\p{P}/u, RE_WS = /\s/u;
   const cjk = (cp) => (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF) || (cp >= 0x20000 && cp <= 0x2A6DF) || (cp >= 0x2A700 && cp <= 0x2B73F)
     || (cp >= 0x2B740 && cp <= 0x2B81F) || (cp >= 0x2B820 && cp <= 0x2CEAF) || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0x2F800 && cp <= 0x2FA1F);
@@ -70,7 +70,7 @@
     return ids.slice(0, maxTokens).filter((i) => i !== unk);
   }
 
-  // ---------- model ----------
+  // model
   function parseSafetensors(buf) {
     const dv = new DataView(buf), n = dv.getUint32(0, true) + dv.getUint32(4, true) * 2 ** 32;
     const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))).embeddings;
@@ -79,7 +79,7 @@
     return { W: data, rows: meta.shape[0], dim: meta.shape[1] };
   }
 
-  // ---------- retriever ----------
+  // retriever
   const q9 = (x) => Math.round(x * 1e9);
   const top = (sc, n) => sc.map((_, i) => i).sort((i, j) => q9(sc[j]) - q9(sc[i]) || i - j).slice(0, n);
   function buildIndex(cfg, docs, tokenizerJson, weightsBuf) {

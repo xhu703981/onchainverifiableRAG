@@ -53,7 +53,7 @@
     return body;
   }
 
-  // ---------- map verifier output to diagram nodes ----------
+  // map verifier output to diagram nodes
   function srcReason(rs) { const r = (rs || []).join(" ");
     if (/altered/.test(r)) return "text was changed: its hash no longer matches the chain";
     if (/NOT registered/i.test(r)) return "not registered on-chain";
@@ -97,7 +97,7 @@
     return cols;
   }
 
-  // ---------- news bundles: paragraph -> article -> batch -> prompt -> model -> answer ----------
+  // news bundles: paragraph -> article -> batch -> prompt -> model -> answer
   function buildNews(b, v) {
     const mc = v ? v.model_call : [], tagged = (t) => mc.filter((x) => x.tag === t), inf = b.inference, cites = b.citations || [];
     const rec = tagged("record"), recOk = allOk(rec);
@@ -133,7 +133,7 @@
     return cols;
   }
 
-  // ---------- evidence panel ----------
+  // evidence panel
   const SEL2SIG = () => { const m = {}; for (const s in A().SEL) m[A().SEL[s]] = s; return m; };
   function rpcTitle(it) {
     const m = it.req.method;
@@ -167,7 +167,7 @@
     return h;
   }
 
-  // ---------- corpus evidence: proof path + replay ----------
+  // corpus evidence: proof path + replay
   const short = (h) => esc(String(h).slice(0, 10)) + "…" + esc(String(h).slice(-4));
   const mb = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(n > 1048576 * 10 ? 0 : 1) + " MB");
   function corpusHTML(items, n) {
@@ -194,7 +194,7 @@
     return h;
   }
 
-  // ---------- verify (in the browser) ----------
+  // verify (in the browser)
   function nodeHTML(n) { return `<div class="node wait${n.wide ? " wide" : ""}" data-k="${n.k}" role="button" tabindex="0" title="Show on-chain evidence">${LINK()}<div class="lbl">${esc(n.lbl)}</div><div class="sub">${esc(n.sub)}</div></div>`; }
   // opt.verifyFn / opt.build: the news page passes NewsVerify.verify and buildNews; the diagram code is shared.
   // Without them, a news bundle (kind "news") uses NewsVerify when newsverify.js is loaded.
@@ -245,7 +245,7 @@
     return v;
   }
 
-  // ---------- open a bundle file ----------
+  // open a bundle file
   // open a parsed bundle: an answer card, then verify it
   async function openBundle(thread, b, name) {
     const t = newTurn(thread, name);

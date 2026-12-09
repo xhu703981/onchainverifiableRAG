@@ -7,7 +7,7 @@ fakes formatted as in PoisonedRAG black-box: question + "." + adv_text.
    poisoned = shipped top-100 merged with Contriever scores of all 500 fakes.
  - Fusion: RRF (k=60) over BM25 top-100 and dense top-100. Top-5 go to the generator.
 Output: retrieval_n{N}.json"""
-import json, sys, numpy as np, bm25s, Stemmer, pyarrow.parquet as pq
+import json, sys, bm25s, Stemmer, pyarrow.parquet as pq
 from pathlib import Path
 D = Path(__file__).resolve().parents[1] / "data"; HERE = Path(__file__).resolve().parent
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 30

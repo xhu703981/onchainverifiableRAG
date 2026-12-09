@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import base64
-import calendar
 import datetime as dt
 import hashlib
 import json
@@ -20,7 +19,7 @@ import numpy as np
 from eth_abi import encode
 
 from . import scheme as S
-from .chain import EXPLORER, RPC, Signer, call, deployment, is_trusted_roots, load_env, selector, webdemo_dir
+from .chain import EXPLORER, RPC, Signer, deployment, is_trusted_roots, load_env, selector, webdemo_dir
 from .db import DATA, connect
 
 REPO = Path(__file__).resolve().parents[2]
@@ -137,7 +136,7 @@ class NewsEngine:
         self.index_scope = None
         self.lock = threading.Lock()
 
-    # ------------------------------------------------------------ scope
+    # scope
     def scope(self) -> dict:
         db = connect()
         rows = db.execute("SELECT * FROM batches WHERE status='registered' ORDER BY id").fetchall()
@@ -172,7 +171,7 @@ class NewsEngine:
         rv = self.cfg["relevance"]
         return x["coverage"] >= rv["min_coverage"] and x["cosine"] >= rv["min_cosine"]
 
-    # ------------------------------------------------------------ evidence for one paragraph
+    # evidence for one paragraph
     def evidence(self, doc: dict, pid: str, batches: dict) -> dict:
         db = connect()
         a = db.execute("SELECT * FROM articles WHERE id=?", (doc["aid"],)).fetchone()
@@ -189,7 +188,7 @@ class NewsEngine:
         r = self.signer.send(INFERENCE_LOG, selector(sig) + encode(types, args))
         return dict(tx=r["tx"], block=r["block"], usdc=r["cost_usdc"])
 
-    # ------------------------------------------------------------ answer
+    # answer
     def ask(self, question: str, _attack: str | None = None) -> dict:
         question = " ".join(question.split())[:500]
         with self.lock:

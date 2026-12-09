@@ -9,7 +9,7 @@
   const enc = new TextEncoder();
   const N = () => G.nobleHashes;
 
-  // ---------- bytes / hex ----------
+  // bytes / hex
   const toHex = (u8) => Array.from(u8, (x) => x.toString(16).padStart(2, "0")).join("");
   const fromHex = (h) => { h = h.replace(/^0x/, ""); const o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(2 * i, 2), 16); return o; };
   const concat = (arrs) => { const n = arrs.reduce((s, a) => s + a.length, 0), o = new Uint8Array(n); let p = 0; for (const a of arrs) { o.set(a, p); p += a.length; } return o; };
@@ -40,7 +40,7 @@
   };
   const TOPIC = {}; for (const k in EVENTS) TOPIC[k] = "0x" + keccakHex(EVENTS[k]);
 
-  // ---------- ABI words ----------
+  // ABI words
   const word = (b, i) => b.slice(32 * i, 32 * i + 32);
   const asInt = (b) => { let x = 0n; for (const v of b) x = (x << 8n) | BigInt(v); return x; };
   const asAddr = (b) => "0x" + toHex(b.slice(-20));
@@ -64,7 +64,7 @@
     return ["unknown(0x" + sel + ")", []];
   }
 
-  // ---------- canonical JSON exactly like Python json.dumps(sort_keys, (",",":"), ensure_ascii=False) ----------
+  // canonical JSON exactly like Python json.dumps(sort_keys, (",",":"), ensure_ascii=False)
   function canonical(v) {
     if (v === null) return "null";
     if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
@@ -116,7 +116,7 @@
     return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 + Number("0." + m[7]);
   }
 
-  // ---------- cast / explorer helpers ----------
+  // cast / explorer helpers
   function castFor(method, params, rpc) {
     const R = ` --rpc-url ${rpc}`;
     if (method === "eth_chainId") return `cast chain-id${R}`;
@@ -143,7 +143,7 @@
     return null;
   }
 
-  // ---------- verifier ----------
+  // verifier
   async function verifyBundle(b, opts = {}) {
     const rpcUrl = opts.rpc || RPC_URL, evidence = {}, calls = [];
     let tag = "net";
@@ -383,7 +383,7 @@
     return { all_pass: okAll, model, header: head, citations: cites, model_call: inf, corpus: cor, owner, rpc_calls: calls.length, rpc: rpcUrl, evidence, calls };
   }
 
-  // ---------- committed artifacts (fetched from the on-chain URI, sha256-checked; cached per page) ----------
+  // committed artifacts (fetched from the on-chain URI, sha256-checked; cached per page)
   const ART = new Map(), IDX = new Map();
   async function loadArtifacts(cfg, configUrl, opts) {
     const list = [["corpus", cfg.corpus], ["retriever code", cfg.retriever_code], ["model weights", cfg.model.weights], ["tokenizer", cfg.model.tokenizer]];

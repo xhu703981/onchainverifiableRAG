@@ -51,7 +51,6 @@ import base64
 import hashlib
 import json
 import re
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -222,7 +221,7 @@ def verify_citation(rpc: RPC, contract: str, c: dict, my_trust: set[str] | None)
     return dict(id=c.get("id"), status="FAIL" if fails else "PASS", reasons=fails, notes=notes, recomputed_hash=h)
 
 
-# ---------------------------------------------------------------- corpus Merkle tree
+# corpus Merkle tree
 # leaf = sha256(0x00 || passageHash), node = sha256(0x01 || left || right); leaves sorted by passageHash;
 # an odd node at the end of a level is promoted unchanged. (Same as CorpusRegistry.sol / arcverify.js.)
 def merkle_leaf(passage_hash: bytes) -> bytes:
@@ -367,7 +366,7 @@ def verify_inference(rpc: RPC, b: dict) -> list[tuple[str, bool, str]]:
     return out
 
 
-# ---------------------------------------------------------------- corpus / retrieval (C checks)
+# corpus / retrieval (C checks)
 _RETRIEVERS: dict = {}
 
 

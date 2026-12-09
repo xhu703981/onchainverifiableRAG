@@ -1,7 +1,5 @@
 """The registration job must converge however often it runs and wherever a previous run stopped
 (principle: make operations idempotent). Chain and git are faked; the DB is a temp SQLite file."""
-import json
-
 import pytest
 
 from newsreg import register as R

@@ -3,7 +3,7 @@ usage: python parity/pages_check.py <url> <screens dir>
   url: http://localhost:PORT/ (a server over _site/) or file:///.../verify.html
 Fails on any console error or CSP violation, on any request to the page's own origin after load,
 or when a preset does not end in its expected state."""
-import json, sys, time
+import sys, time
 from playwright.sync_api import sync_playwright
 
 url, out = sys.argv[1], sys.argv[2]

@@ -2,7 +2,6 @@
 and that the standalone verifier implements the same scheme."""
 import json
 from pathlib import Path
-import random
 
 import pytest
 
