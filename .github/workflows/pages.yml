@@ -1,0 +1,31 @@
+# Publish the standalone verifier (verify.html) to GitHub Pages.
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that verify.html matches its build
+        run: python3 webdemo/build_verify_html.py && git diff --exit-code verify.html webdemo/verify.html
+      - name: Stage _site
+        run: mkdir _site && cp verify.html _site/index.html && cp verify.html _site/verify.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
