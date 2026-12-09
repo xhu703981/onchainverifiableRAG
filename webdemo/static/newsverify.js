@@ -47,7 +47,8 @@
       for (let a = 0; ; a++) {
         const r = await fetch(rpcUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: calls.length + 1, method, params }) });
         const out = r.status === 429 ? { error: { code: -32005 } } : await r.json();
-        if (out.error && out.error.code === -32005 && a < 6) { await new Promise((ok) => setTimeout(ok, 400 * 2 ** a)); continue; }
+        const missing = /^eth_getTransaction/.test(method) && out.result === null && a < 4; // a lagging RPC node can miss a mined transaction
+        if (((out.error && out.error.code === -32005) || missing) && a < 6) { await new Promise((ok) => setTimeout(ok, 400 * 2 ** a)); continue; }
         const req = { jsonrpc: "2.0", id: calls.length + 1, method, params };
         const item = { kind: "rpc", req, res: out, ms: Math.round(performance.now() - t0), cast: `cast rpc ${method} '${JSON.stringify(params)}' --raw --rpc-url ${rpcUrl}`,
           href: /Transaction/.test(method) ? `https://explorer.testnet.arc.io/tx/${params[0]}` : method === "eth_call" ? `https://explorer.testnet.arc.io/address/${params[0].to}` : null };

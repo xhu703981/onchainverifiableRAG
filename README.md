@@ -1,5 +1,7 @@
 # Onchain Verifiable-Source RAG
 
+**Live verifier: [xhu703981.github.io/onchainverifiableRAG](https://xhu703981.github.io/onchainverifiableRAG/).** The page verifies a real answer against Arc testnet as it opens.
+
 **Situation.** RAG answers can hallucinate, and an attacker can poison the corpus with fake passages ([PoisonedRAG](https://arxiv.org/abs/2402.07867)). A user who doesn't trust the service has no way to check where an answer came from.
 
 **Task.** Make the model answer only from trusted sources, and let anyone check, without trusting us, that the cited passages are genuine and were actually in the prompt.
@@ -40,7 +42,7 @@ flowchart LR
 - InferenceLog: [`0xc7CfFb4Ae006AccC82813829CCC466B964aBCAE3`](https://explorer.testnet.arc.io/address/0xc7CfFb4Ae006AccC82813829CCC466B964aBCAE3)
 - CorpusRegistry: [`0x1Fb5aDDb3CdB5DE1945f3Ab32c7FF0b6d2CDA2de`](https://explorer.testnet.arc.io/address/0x1Fb5aDDb3CdB5DE1945f3Ab32c7FF0b6d2CDA2de) (corpus v1, root `0x949fe997…ed81593`)
 
-**Verify it yourself.** Open [`verify.html`](verify.html), a single local file that needs no server and talks only to `rpc.testnet.arc.io` (plus the hash-checked corpus and model files on GitHub for the replay), and drop in a bundle. Every check shows the raw RPC request and response, plus a `cast` command that reproduces it.
+**Verify it yourself.** Open the [live verifier](https://xhu703981.github.io/onchainverifiableRAG/). It loads a genuine answer and checks it against Arc testnet in your browser. Two more examples are one click away: a dishonest server that hid a source, and a news answer. The live page is a copy of [`verify.html`](verify.html). You can also open that file locally. It is a single file that needs no server. It talks only to `rpc.testnet.arc.io` and, for the replay, to the hash-checked corpus and model files on GitHub. Drop in any bundle to verify it. Every check shows the raw RPC request and response, plus a `cast` command that reproduces it.
 
 **Limitation.** The log proves which exact prompt and response existed and when, and that the cited sources are genuine. It does not prove that the provider actually ran the model on that prompt, and it does not verify the model's reasoning. The served model and provider are self-reported by the provider, not cryptographically proven. The replay proves the ranking follows from the committed corpus and retriever. It doesn't prove the corpus itself is complete or unbiased, and the trust filter is re-checked against the current allowlist.
 

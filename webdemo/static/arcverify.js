@@ -155,7 +155,9 @@
       for (let attempt = 0; ; attempt++) { // the public RPC rate-limits bursts: back off and retry
         const r = await fetch(rpcUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req) });
         out = r.status === 429 ? { error: { code: -32005, message: "rate limit exceeded" } } : await r.json();
-        if (!(out.error && out.error.code === -32005) || attempt >= 6) break;
+        // a lagging RPC node can return null for a mined transaction: ask again before reporting it missing
+        const missing = /^eth_getTransaction/.test(method) && out.result === null && attempt < 4;
+        if (!((out.error && out.error.code === -32005) || missing) || attempt >= 6) break;
         await new Promise((ok) => setTimeout(ok, 400 * 2 ** attempt));
       }
       const item = { kind: "rpc", req, res: out, ms: Math.round(performance.now() - t0), cast: castFor(method, params, rpcUrl), href: explorerFor(method, params) };

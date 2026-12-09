@@ -196,9 +196,11 @@
 
   // ---------- verify (in the browser) ----------
   function nodeHTML(n) { return `<div class="node wait${n.wide ? " wide" : ""}" data-k="${n.k}" role="button" tabindex="0" title="Show on-chain evidence">${LINK()}<div class="lbl">${esc(n.lbl)}</div><div class="sub">${esc(n.sub)}</div></div>`; }
-  // opt.verifyFn / opt.build: the news page passes NewsVerify.verify and buildNews; the diagram code is shared
+  // opt.verifyFn / opt.build: the news page passes NewsVerify.verify and buildNews; the diagram code is shared.
+  // Without them, a news bundle (kind "news") uses NewsVerify when newsverify.js is loaded.
   async function verify(body, b, tampered, opt = {}) {
-    const vfn = opt.verifyFn || ((x, o) => A().verifyBundle(x, o)), bld = opt.build || build;
+    const news = b.kind === "news" && G.NewsVerify;
+    const vfn = opt.verifyFn || (news ? (x, o) => G.NewsVerify.verify(x, o) : (x, o) => A().verifyBundle(x, o)), bld = opt.build || (news ? buildNews : build);
     body.querySelector(".ptx").innerHTML = "";
     const vf = body.querySelector(".vf"), cols0 = bld(b, null);
     vf.innerHTML = `<div class="flow">${cols0.map((c, i) => (i ? `<div class="link" data-l="${i}"></div>` : "") + `<div class="col${c.length > 1 ? " multi" : ""}" data-c="${i}">${c.map(nodeHTML).join("")}</div>`).join("")}</div>
@@ -206,7 +208,10 @@
     vf.querySelector(".det").style.display = "none";
     const t0 = performance.now(); let v;
     const how = vf.querySelector(".how");
-    try { v = await vfn(b, { onStatus: (m) => (how.textContent = b.retrieval ? `Replaying retrieval: ${m} from the committed URI…` : "") }); }
+    let calls = 0, step = "";
+    const progress = () => (how.textContent = `Checking live against ${new URL(b.rpc || A().RPC_URL).host}: ${calls} RPC call${calls === 1 ? "" : "s"}${step ? `. Replaying retrieval: ${step} from the committed URI` : ""}…`);
+    progress();
+    try { v = await vfn(b, { onCall: () => { calls++; progress(); }, onStatus: (m) => { if (b.retrieval) { step = m; progress(); } } }); }
     catch (e) { vf.querySelector(".why").textContent = "could not reach the Arc RPC from your browser: " + e.message;
       vf.querySelector(".how").textContent = "verify offline-of-us instead: python verify_citations.py bundle.json  (or the cast commands in the README)"; return; }
     const mine = location.origin && location.origin !== "null"
@@ -241,13 +246,19 @@
   }
 
   // ---------- open a bundle file ----------
+  // open a parsed bundle: an answer card, then verify it
+  async function openBundle(thread, b, name) {
+    const t = newTurn(thread, name);
+    if ((!b.contract && b.kind !== "news") || !Array.isArray(b.citations)) { t.querySelector(".body").innerHTML = `<div class="err">${esc(name)}: not an answer bundle</div>`; return; }
+    t.querySelector(".q").textContent = b.question || name;
+    return verify(render(t, b, { download: false }), b, false);
+  }
   function loadBundle(thread, file, onDone) {
     const r = new FileReader();
-    r.onload = async () => { let b; const t = newTurn(thread, file.name);
-      try { b = JSON.parse(r.result); if (!b.contract || !Array.isArray(b.citations)) throw new Error("not an answer bundle"); }
-      catch (e) { t.querySelector(".body").innerHTML = `<div class="err">${esc(file.name)}: ${esc(e.message)}</div>`; return; }
-      t.querySelector(".q").textContent = b.question || file.name;
-      const body = render(t, b, { download: false }); const v = await verify(body, b, false); if (onDone) onDone(v); };
+    r.onload = async () => { let b;
+      try { b = JSON.parse(r.result); }
+      catch (e) { newTurn(thread, file.name).querySelector(".body").innerHTML = `<div class="err">${esc(file.name)}: ${esc(e.message)}</div>`; return; }
+      const v = await openBundle(thread, b, file.name); if (onDone) onDone(v); };
     r.readAsText(file);
   }
   function initFileInput(thread, button, dropEl) {
@@ -262,5 +273,5 @@
     return inp;
   }
 
-  G.VUI = { newTurn, render, verify, buildNews, loadBundle, initFileInput, esc };
+  G.VUI = { newTurn, render, verify, buildNews, openBundle, loadBundle, initFileInput, esc };
 })(globalThis);
